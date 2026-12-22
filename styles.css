@@ -948,3 +948,8 @@ a.brand-badge:hover { background-color: var(--tint-mint); }
 .pdf-progress.is-indeterminate .pdf-progress-bar { width: 35%; animation: pdf-indeterminate 1.2s ease-in-out infinite; }
 @keyframes pdf-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 .pdf-progress-text { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-secondary); }
+
+/* Scratch reader: its own slim bar replaces the PDF toolbar */
+.reader-on .split-view { --pdf-toolbar-height: 40px; }
+.reader-on .pdf-toolbar, .reader-on .rail-btn[title="Return to All Weeks"] { display: none; }
+.reader-on .pdf-container { height: 100%; }

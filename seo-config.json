@@ -3,7 +3,7 @@
     {
       "id": 1,
       "topic": "Basics of JavaScript",
-      "count": 16,
+      "count": 58,
       "summary": "Practice Week 1 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Variables, scope and hoisting",
@@ -19,7 +19,7 @@
     {
       "id": 2,
       "topic": "Advanced JavaScript",
-      "count": 114,
+      "count": 291,
       "summary": "Practice Week 2 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Closures and lexical scope",
@@ -36,7 +36,7 @@
     {
       "id": 3,
       "topic": "Introduction to Web Frontend",
-      "count": 23,
+      "count": 50,
       "summary": "Practice Week 3 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "DOM and browser events",
@@ -52,7 +52,7 @@
     {
       "id": 4,
       "topic": "Introduction to VueJS",
-      "count": 55,
+      "count": 117,
       "summary": "Practice Week 4 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Templates and directives",
@@ -68,7 +68,7 @@
     {
       "id": 5,
       "topic": "Vue with APIs",
-      "count": 14,
+      "count": 49,
       "summary": "Practice Week 5 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Fetch API, JSON and REST",
@@ -84,7 +84,7 @@
     {
       "id": 6,
       "topic": "Advanced VueJS",
-      "count": 72,
+      "count": 220,
       "summary": "Practice Week 6 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Lifecycle hooks and watchers",
@@ -100,7 +100,7 @@
     {
       "id": 7,
       "topic": "Advanced State Management",
-      "count": 28,
+      "count": 72,
       "summary": "Practice Week 7 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Vuex state, getters and mutations",
@@ -116,7 +116,7 @@
     {
       "id": 8,
       "topic": "Authentication and Designing APIs",
-      "count": 25,
+      "count": 54,
       "summary": "Practice Week 8 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "JWT, authentication and authorization",
@@ -132,7 +132,7 @@
     {
       "id": 9,
       "topic": "Asynchronous Jobs",
-      "count": 8,
+      "count": 28,
       "summary": "Practice Week 9 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Celery workers and Beat",
@@ -148,7 +148,7 @@
     {
       "id": 10,
       "topic": "Inter-Service Messaging and Webhooks",
-      "count": 11,
+      "count": 56,
       "summary": "Practice Week 10 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Webhooks and message brokers",
@@ -164,7 +164,7 @@
     {
       "id": 11,
       "topic": "Performance",
-      "count": 14,
+      "count": 54,
       "summary": "Practice Week 11 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Caching and memoization",
@@ -180,7 +180,7 @@
     {
       "id": 12,
       "topic": "Project",
-      "count": 4,
+      "count": 5,
       "summary": "Practice Week 12 Application Development-2 questions with complete source code, options and shared comprehension context.",
       "topics": [
         "Git branching and merging",
