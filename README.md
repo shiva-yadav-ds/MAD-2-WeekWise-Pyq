@@ -30,3 +30,22 @@ python3 -m http.server 8000
 ```
 
 Curated by Shiva (25f1000035). Not affiliated with IIT Madras.
+
+## Topic filter and question analysis
+
+The reader has a "Filter questions by" menu. *Default* shows the weekly PDF as it is. *Topic-wise* shows the same questions grouped by topic, and one topic can be picked. *Question Analysis* (under Week-12 in the sidebar) counts the questions by week and topic. Direct links: `index.html?week=6&view=topics&topic=nested-routes` and `index.html?view=analysis&week=6`.
+
+`source/topics.json` holds the topic list and, for every question, a stable id (its paper and question number), one main topic and optional further topics (`also`). A question is matched by a fingerprint of its text. Some questions share a program or a scenario, which the weekly PDF prints inside the first of them: `sharesUntil` of that question says where the shared part ends, and the others name it in `sharedFrom`. Each has its own topic and is counted once. Under a topic without the first question, the shared part is printed again, once and complete, directly above.
+
+Topics stand in learning order, not by count or name: what a topic builds on comes before it. `learningOrder` of a topic gives its place in each week, and the check stops when a week is not numbered 1, 2, 3, …. The topic menu, *All Topics* and the count tables of the analysis follow it; the charts there rank by count.
+
+Nearly all code in the weekly PDFs is pictures, so the topic-wise pages are stored without them. A `.tail` file in `output/pdf/topics/` holds the pages in topic order and uses the pictures inside the weekly PDF. The reader joins the two, also for *Download*. Whenever a weekly PDF changes, build the topics again.
+
+After changing a question or a topic, run:
+
+```sh
+python3 scripts/build-topics.py --check   # every question has its topic?
+python3 scripts/build-topics.py           # build (needs xelatex, poppler and the Python package pypdf)
+```
+
+The LaTeX source is not in this repository because its pictures are as large as the PDFs; `MAD2_SOURCE` names the folder that has it (default `../.mad2-audit`). A new or edited question makes the check stop and print its week, exam and fingerprint: add or update its entry in `source/topics.json`. The build writes `output/pdf/topics/` and `data/topics.json`, which both the filter and the analysis read, so no count is stored anywhere else. The weekly PDFs are never changed.
