@@ -33,7 +33,7 @@ Curated by Shiva (25f1000035). Not affiliated with IIT Madras.
 
 ## Topic filter and question analysis
 
-The reader has a "Filter questions by" menu. *Default* shows the weekly PDF as it is. *Topic-wise* shows the same questions grouped by topic, and one topic can be picked. *Question Analysis* (under Week-12 in the sidebar) counts the questions by week and topic. Direct links: `index.html?week=6&view=topics&topic=nested-routes` and `index.html?view=analysis&week=6`.
+The reader has a "Questions" menu. *Exam order* shows the weekly PDF as it is. *Topic-wise* shows the same questions grouped by topic, and one topic can be picked. *Question Analysis* (under Week-12 in the sidebar) counts the questions by week and topic. Direct links: `index.html?week=6&view=topics&topic=nested-routes` and `index.html?view=analysis&week=6`.
 
 `source/topics.json` holds the topic list and, for every question, a stable id (its paper and question number), one main topic and optional further topics (`also`). A question is matched by a fingerprint of its text. Some questions share a program or a scenario, which the weekly PDF prints inside the first of them: `sharesUntil` of that question says where the shared part ends, and the others name it in `sharedFrom`. Each has its own topic and is counted once. Under a topic without the first question, the shared part is printed again, once and complete, directly above.
 
@@ -49,3 +49,7 @@ python3 scripts/build-topics.py           # build (needs xelatex, poppler and th
 ```
 
 The LaTeX source is not in this repository because its pictures are as large as the PDFs; `MAD2_SOURCE` names the folder that has it (default `../.mad2-audit`). A new or edited question makes the check stop and print its week, exam and fingerprint: add or update its entry in `source/topics.json`. The build writes `output/pdf/topics/` and `data/topics.json`, which both the filter and the analysis read, so no count is stored anywhere else. The weekly PDFs are never changed.
+
+## Shared design
+
+`styles.css`, `analysis.css`, `analysis.js`, `site.js`, `moved.js` and `scripts/portal_page.py` are the same in all nine week-wise portals and follow the design of IITM Scholar Hub. Copy a change in one of them to the other portals. Scholar Hub also serves this portal at `/notes/`; this address keeps working.

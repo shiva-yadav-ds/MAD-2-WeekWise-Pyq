@@ -8,10 +8,12 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import portal_page as page
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'seo-config.json').read_text())
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--site-url', default='https://shiva-yadav-ds.github.io/MAD-2-WeekWise-Pyq/', help='Published HTTPS URL, including the project path')
+parser.add_argument('--site-url', default='https://iitm-scholar-hub.pages.dev/notes/weekwise-MAD2/', help='Published HTTPS URL, including the project path')
 parser.add_argument('--lastmod', default=datetime.date.today().isoformat(), help='Sitemap <lastmod> date (YYYY-MM-DD); defaults to today')
 args = parser.parse_args()
 BASE = args.site_url.rstrip('/') + '/'
@@ -23,7 +25,6 @@ esc = html.escape
 HUB = {'@type': 'Organization', 'name': 'IITM Scholar Hub', 'url': 'https://iitm-scholar-hub.pages.dev/'}
 SUBJECT_LINKS = ['https://shiva-yadav-ds.github.io/WeekWise-BusinessAnalytics-Questions/', 'https://shiva-yadav-ds.github.io/MLT_weekwise_questions/', 'https://shiva-yadav-ds.github.io/MLP-WeekWise-Pyqs/', 'https://shiva-yadav-ds.github.io/intro-dl-and-genai-WeekWise-Pyq/', 'https://shiva-yadav-ds.github.io/Mad-1-WeekWise-Pyqs/', 'https://shiva-yadav-ds.github.io/Java-WeekWise-Pyqs/', 'https://shiva-yadav-ds.github.io/System-Commands-WeekWise-Pyqs/', 'https://shiva-yadav-ds.github.io/BDM-WeekWise-Pyqs/', 'https://23f3004032.github.io/MLF/', 'https://drive.google.com/drive/folders/16rXtil7VPZmqKIHI9Njrr5WKjwjy8Cyd']
 PDF = 'output/pdf/Application_Development_2_week_{i}_QP.pdf'
-FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap'
 
 
 def schema_script(graph, extra=None):
@@ -40,16 +41,15 @@ def schema_script(graph, extra=None):
 def head(title, description, path, graph, kind='website', extra=None):
     canonical = BASE + path
     image = BASE + 'assets/appdev2-social.png'
-    home = kind == 'website'                     # the reader opens on the homepage: it needs PDF.js and the newest styles
+    home = kind == 'website'                     # the reader opens on the homepage: it needs PDF.js
     cdn = '  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n' if home else ''
-    style = 'scholar-light-5' if home else 'scholar-light-4'
     return f'''  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description, quote=True)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Shiva Yadav">
-  <meta name="theme-color" content="#f9f9f6">
+  <meta name="theme-color" content="#f7f8f5">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="{esc(canonical, quote=True)}">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -68,11 +68,7 @@ def head(title, description, path, graph, kind='website', extra=None):
   <meta name="twitter:description" content="{esc(description, quote=True)}">
   <meta name="twitter:image" content="{esc(image, quote=True)}">
   <meta name="twitter:image:alt" content="IITM APP DEV-2 Week Wise Questions — Application Development-2, Weeks 1–12">
-{cdn}  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="{FONTS}" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="{FONTS}"></noscript>
-  <link rel="stylesheet" href="styles.css?v={style}">
+{cdn}  {page.style_links()}
   {schema_script(graph, extra)}'''
 
 
@@ -82,10 +78,6 @@ def replace_block(document, name, value):
     if n != 1:
         raise ValueError(f'Expected one {name} block, found {n}')
     return updated
-
-
-def week_link(w):
-    return f'<a href="week-{w["id"]}.html">Week {w["id"]}: {esc(w["topic"])}</a>'
 
 
 items = []
@@ -102,17 +94,11 @@ home_graph = [
     {'@type': 'CollectionPage', '@id': BASE + '#collection', 'url': BASE, 'name': home_title, 'description': home_desc, 'isPartOf': {'@id': BASE + '#website'}, 'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items), 'itemListElement': items}}
 ]
 
-cards = []
-for w in WEEKS:
-    i = w['id']
-    cards.append(f'''            <a class="week-card" data-week-id="{i}" href="week-{i}.html" aria-label="IITM APP DEV-2 Week {i} questions: {esc(w['topic'], quote=True)}">
-              <span class="week-card-left"><span class="week-index">{i:02}</span><span class="week-label">Week-{i}</span></span>
-              <span class="week-card-right"><span class="card-format-tag">PDF</span><span class="week-open-arrow" aria-hidden="true">→</span></span>
-            </a>''')
+ROWS = [{'id': w['id'], 'label': f"Week {w['id']}", 'topic': w['topic'], 'count': f"{w['count']} question{'' if w['count'] == 1 else 's'}"} for w in WEEKS]
 
 home = (ROOT / 'index.html').read_text()
 home_extra = {BASE + '#collection': {'significantLink': SUBJECT_LINKS, 'publisher': HUB}}
-for name, value in [('HEAD', head(home_title, home_desc, '', home_graph, extra=home_extra)), ('CARDS', '\n'.join(cards))]:
+for name, value in [('HEAD', head(home_title, home_desc, '', home_graph, extra=home_extra)), ('CARDS', page.week_rows(ROWS))]:
     home = replace_block(home, name, value)
 (ROOT / 'index.html').write_text(home)
 
@@ -125,58 +111,19 @@ for w in WEEKS:
         {'@type': 'LearningResource', '@id': BASE + path + '#resource', 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'en', 'learningResourceType': 'Question bank', 'educationalUse': 'Practice and revision', 'isAccessibleForFree': True, 'about': [{'@type': 'Thing', 'name': t} for t in w['topics']], 'author': {'@type': 'Person', 'name': 'Shiva Yadav'}, 'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'}, 'encoding': {'@type': 'MediaObject', 'contentUrl': BASE + PDF.format(i=i), 'encodingFormat': 'application/pdf'}},
         {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'IITM APP DEV-2 Week Wise Questions', 'item': BASE}, {'@type': 'ListItem', 'position': 2, 'name': f'Week {i}: {w["topic"]}', 'item': BASE + path}]}
     ]
-    topics = ''.join(f'<li>{esc(t)}</li>' for t in w['topics'])
-    guide = ''.join(f'<li>{esc(t)}</li>' for t in w['guide'])
-    navigation = ' · '.join(week_link(v) for v in WEEKS)
-    prev = f'<a href="week-{i-1}.html">← Week {i-1}</a>' if i > 1 else '<a href="index.html">← All weeks</a>'
-    next_ = f'<a href="week-{i+1}.html">Week {i+1} →</a>' if i < 12 else '<a href="index.html">All weeks →</a>'
-    document = f'''<!DOCTYPE html>
+    document = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 {head(title, desc, path, graph, 'article', {BASE + path + '#resource': {'publisher': HUB}})}
 </head>
-<body>
-  <a class="skip-link" href="#week-content">Skip to week questions</a>
-  <header class="top-header">
-    <div class="brand-section"><a class="brand-badge" href="https://iitm-scholar-hub.pages.dev/" target="_blank" rel="noopener" title="Part of IITM Scholar Hub">IITM Scholar Hub</a><div class="brand-title">APP DEV-2 <span>Question Portal</span></div></div>
-    <a class="btn-minimal" href="index.html">All Weeks</a>
-  </header>
-  <main id="week-content" class="week-page">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">IITM APP DEV-2 questions</a> / Week {i}</nav>
-    <div class="gallery-header">
-      <div class="gallery-eyebrow">Application Development-2 · IIT Madras BS</div>
-      <h1 class="gallery-title">IITM APP DEV-2 Week {i} Questions</h1>
-      <p class="gallery-subtitle">{esc(w['topic'])}</p>
-      <p class="resource-meta">{w['count']} questions · PDF with answer keys · Free to read and download</p>
-    </div>
-    <section class="study-section" aria-labelledby="question-heading">
-      <h2 id="question-heading">Week {i} question PDF</h2>
-      <p>{esc(w['summary'])}</p>
-      <div class="resource-actions">
-        <a class="btn-primary" href="index.html?week={i}">Read Week {i} questions</a>
-        <a class="btn-minimal" href="{PDF.format(i=i)}" download>Download Week {i} PDF</a>
-        <a class="btn-minimal" href="{PDF.format(i=i)}" target="_blank" rel="noopener">Open PDF in new tab</a>
-      </div>
-      <p>The complete question statements, options, numerical data and any supporting graphs or tables are in the PDF. Shared comprehension data is included with the relevant questions. Answer keys are included for checking your attempt; these are not full worked solutions.</p>
-    </section>
-    <section class="study-section" aria-labelledby="topics-heading">
-      <h2 id="topics-heading">Topics covered in this collection</h2>
-      <ul class="revision-list">{topics}</ul>
-    </section>
-    <section class="study-section" aria-labelledby="revision-heading">
-      <h2 id="revision-heading">How to approach these questions</h2>
-      <ul class="revision-list">{guide}</ul>
-      <p>Attempt the questions using the assumptions and notation stated in each problem. For short-answer questions, round only at the final step to the requested precision. Check the provided key after solving and revisit the relevant concept when an answer differs.</p>
-    </section>
-    <nav class="week-pagination" aria-label="Adjacent weeks">{prev}<a href="index.html">All 12 weeks</a>{next_}</nav>
-    <nav class="study-section" aria-label="All week topic guides"><h2>More APP DEV-2 week wise questions</h2><p>{navigation}</p></nav>
-    <footer class="gallery-footer">
-      <p class="footer-disclaimer-text">Curated by <a href="https://shiva-yadav-ds.vercel.app/" rel="noopener">Shiva (25f1000035)</a>. Unofficial student-created resource for study and revision. Not affiliated with IIT Madras.</p>
-    </footer>
-  </main>
-</body>
-</html>
-'''
+""" + page.week_page(
+        'MAD-2', 'Application Development-2', ROWS[WEEKS.index(w)], ROWS,
+        meta=f"""{w['count']} questions · PDF with answer keys · Free to read and download""",
+        summary=w['summary'],
+        pdf=PDF.format(i=i),
+        note='The complete question statements, options, numerical data and any supporting graphs or tables are in the PDF. Shared comprehension data is included with the relevant questions. Answer keys are included for checking your attempt; these are not full worked solutions.',
+        topics=w['topics'], guide=w['guide'],
+        approach='Attempt the questions using the assumptions and notation stated in each problem. For short-answer questions, round only at the final step to the requested precision. Check the provided key after solving and revisit the relevant concept when an answer differs.')
     (ROOT / path).write_text(document)
 
 entries = [('', '1.0')] + [(f'week-{w["id"]}.html', '0.8') for w in WEEKS]
