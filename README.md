@@ -52,4 +52,4 @@ The LaTeX source is not in this repository because its pictures are as large as 
 
 ## Shared design
 
-`styles.css`, `analysis.css`, `analysis.js`, `site.js`, `moved.js` and `scripts/portal_page.py` are the same in all nine week-wise portals and follow the design of IITM Scholar Hub. Copy a change in one of them to the other portals. Scholar Hub also serves this portal at `/notes/`; this address keeps working.
+`styles.css`, `analysis.css`, `analysis.js`, `site.js`, `theme.js`, `moved.js` and `scripts/portal_page.py` are the same in all nine week-wise portals and follow the design of IITM Scholar Hub. Copy a change in one of them to the other portals. Scholar Hub also serves this portal at `/notes/`; this address keeps working.
